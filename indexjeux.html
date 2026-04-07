@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GameStore - Vente de jeux vidéo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b0f1c 0%, #0a0e1a 100%);
+            color: #f0f3fa;
+            padding: 2rem 1.5rem;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #2a2f42;
+        }
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #e6b422, #ff7e5e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .admin-panel {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .admin-btn {
+            background: #2c2f3f;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #eef2ff;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .admin-btn.active {
+            background: #ff7b2c;
+            color: #0a0e1a;
+            box-shadow: 0 0 8px #ff7b2c;
+        }
+        .reset-btn {
+            background: #3a2c3f;
+            border: 1px solid #aa6f9e;
+        }
+        .reset-btn:hover {
+            background: #5e3a55;
+        }
+        .admin-badge {
+            background: #ff9f4a;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #0f0f1a;
+        }
+
+        /* CATEGORIES */
+        .category-section {
+            margin-bottom: 3.5rem;
+        }
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-left: 0.8rem;
+            border-left: 6px solid #ff884d;
+            display: inline-block;
+        }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        /* CARTE JEU */
+        .game-card {
+            background: #121624;
+            border-radius: 28px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid #282e3f;
+            backdrop-filter: blur(2px);
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+            border-color: #ff884d55;
+        }
+        .game-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #1e2436;
+            display: block;
+            transition: 0.2s;
+        }
+        .game-info {
+            padding: 1.2rem 1rem 1.4rem;
+        }
+        .game-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #f5f9ff;
+        }
+        .game-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #ffb347;
+            margin: 0.5rem 0 0.8rem 0;
+        }
+        .price-euro {
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        /* MODE ADMIN : zone d'édition */
+        .admin-edit-area {
+            margin-top: 1rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed #3e435b;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .admin-input {
+            background: #1e2335;
+            border: 1px solid #4a5070;
+            padding: 0.5rem 0.8rem;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.8rem;
+            width: 100%;
+            outline: none;
+            transition: 0.2s;
+        }
+        .admin-input:focus {
+            border-color: #ff884d;
+            box-shadow: 0 0 5px #ff884d;
+        }
+        .save-game-btn {
+            background: #2c6e2c;
+            border: none;
+            padding: 0.45rem;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+        .save-game-btn:hover {
+            background: #3e9e3e;
+        }
+        .edit-note {
+            font-size: 0.7rem;
+            color: #aaafcf;
+            margin-top: 0.3rem;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding: 1.5rem;
+            color: #6c718b;
+            font-size: 0.8rem;
+            border-top: 1px solid #232838;
+        }
+        button {
+            cursor: pointer;
+        }
+        @media (max-width: 650px) {
+            body {
+                padding: 1rem;
+            }
+            .games-grid {
+                gap: 1.2rem;
+            }
+            .category-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🎮 GAMEVERSE · SHOP</h1>
+    <div class="admin-panel">
+        <button id="toggleAdminBtn" class="admin-btn">🛠️ Mode Admin</button>
+        <button id="resetDataBtn" class="admin-btn reset-btn">♻️ Réinitialiser jeux</button>
+    </div>
+</div>
+
+<main id="categoriesContainer">
+    <!-- Les catégories seront injectées dynamiquement -->
+</main>
+
+<footer>
+    ✨ Interface admin : modifiez les prix & images des jeux (cliquez "Mode Admin")<br>
+    Les modifications sont sauvegardées automatiquement dans votre navigateur.
+</footer>
+
+<script>
+    // ---------- DONNÉES PAR DÉFAUT ----------
+    const DEFAULT_GAMES = [
+        // ENFANTS
+        { id: "enf_01", category: "enfants", name: "⭐ Super Mario Party", price: 39.99, imageUrl: "https://picsum.photos/id/20/300/200" },
+        { id: "enf_02", category: "enfants", name: "🧸 Lego Star Wars", price: 29.99, imageUrl: "https://picsum.photos/id/30/300/200" },
+        { id: "enf_03", category: "enfants", name: "⛏️ Minecraft", price: 26.99, imageUrl: "https://picsum.photos/id/26/300/200" },
+        { id: "enf_04", category: "enfants", name: "🐱 Crash Bandicoot", price: 34.99, imageUrl: "https://picsum.photos/id/15/300/200" },
+        
+        // ADOS
+        { id: "ado_01", category: "ados", name: "🔫 Fortnite", price: 0, imageUrl: "https://picsum.photos/id/104/300/200" },
+        { id: "ado_02", category: "ados", name: "⚡ Call of Duty: MW", price: 59.99, imageUrl: "https://picsum.photos/id/106/300/200" },
+        { id: "ado_03", category: "ados", name: "⚽ FIFA 24", price: 69.99, imageUrl: "https://picsum.photos/id/27/300/200" },
+        { id: "ado_04", category: "ados", name: "🏎️ Need for Speed", price: 49.99, imageUrl: "https://picsum.photos/id/111/300/200" },
+        
+        // ADULTES
+        { id: "adu_01", category: "adultes", name: "🐺 The Witcher 3", price: 39.99, imageUrl: "https://picsum.photos/id/119/300/200" },
+        { id: "adu_02", category: "adultes", name: "🚗 GTA V", price: 29.99, imageUrl: "https://picsum.photos/id/123/300/200" },
+        { id: "adu_03", category: "adultes", name: "🔥 Dark Souls III", price: 44.99, imageUrl: "https://picsum.photos/id/129/300/200" },
+        { id: "adu_04", category: "adultes", name: "🤠 Red Dead Redemption 2", price: 49.99, imageUrl: "https://picsum.photos/id/133/300/200" }
+    ];
+
+    // État global
+    let gamesData = [];         // tableau d'objets jeu
+    let isAdminMode = false;    // mode admin actif ou non
+
+    // Éléments DOM
+    const container = document.getElementById("categoriesContainer");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const resetDataBtn = document.getElementById("resetDataBtn");
+
+    // ----- PERSISTANCE LOCALSTORAGE -----
+    function saveGamesToLocalStorage() {
+        localStorage.setItem("gameverse_games", JSON.stringify(gamesData));
+    }
+
+    function loadGamesFromLocalStorage() {
+        const stored = localStorage.getItem("gameverse_games");
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length) {
+                    gamesData = parsed;
+                    return true;
+                } else {
+                    gamesData = [...DEFAULT_GAMES];
+                }
+            } catch(e) {
+                gamesData = [...DEFAULT_GAMES];
+            }
+        } else {
+            gamesData = [...DEFAULT_GAMES];
+        }
+        // S'assurer que tous les jeux ont un id unique (les ids par défaut sont uniques)
+        // sauvegarde si chargé depuis default
+        saveGamesToLocalStorage();
+        return true;
+    }
+
+    // Réinitialisation aux jeux par défaut
+    function resetToDefaultGames() {
+        gamesData = JSON.parse(JSON.stringify(DEFAULT_GAMES)); // clone profond
+        saveGamesToLocalStorage();
+        renderAllCategories();   // rafraîchir l'affichage
+        if (isAdminMode) {
+            // on reste en mode admin, mais les champs reflètent les valeurs neuves
+        }
+    }
+
+    // ----- Mettre à jour un jeu spécifique (prix + image) -----
+    function updateGame(gameId, newPrice, newImageUrl) {
+        const gameIndex = gamesData.findIndex(g => g.id === gameId);
+        if (gameIndex === -1) return false;
+        
+        // validation prix : nombre >=0, arrondi 2 décimales
+        let priceValid = parseFloat(newPrice);
+        if (isNaN(priceValid)) priceValid = gamesData[gameIndex].price;
+        else if (priceValid < 0) priceValid = 0;
+        priceValid = Math.round(priceValid * 100) / 100;
+        
+        // validation image : si champ vide ou null, on garde l'ancienne
+        let imageValid = (typeof newImageUrl === "string" && newImageUrl.trim() !== "") ? newImageUrl.trim() : gamesData[gameIndex].imageUrl;
+        
+        gamesData[gameIndex].price = priceValid;
+        gamesData[gameIndex].imageUrl = imageValid;
+        
+        saveGamesToLocalStorage();
+        return true;
+    }
+
+    // ----- RENDU DES CATEGORIES (enfants, ados, adultes) -----
+    function renderAllCategories() {
+        if (!container) return;
+        container.innerHTML = "";
+        
+        const categories = [
+            { key: "enfants", label: "🧸 Enfants · Jeux familiaux" },
+            { key: "ados", label: "⚡ Ados · Action & Aventure" },
+            { key: "adultes", label: "🍷 Adultes · Expériences intenses" }
+        ];
+        
+        for (let cat of categories) {
+            const gamesInCat = gamesData.filter(game => game.category === cat.key);
+            if (gamesInCat.length === 0) continue;
+            
+            // créer la section
+            const sectionDiv = document.createElement("section");
+            sectionDiv.className = "category-section";
+            
+            const title = document.createElement("h2");
+            title.className = "category-title";
+            title.textContent = cat.label;
+            sectionDiv.appendChild(title);
+            
+            const grid = document.createElement("div");
+            grid.className = "games-grid";
+            
+            // pour chaque jeu, créer la carte
+            gamesInCat.forEach(game => {
+                const card = createGameCard(game);
+                grid.appendChild(card);
+            });
+            
+            sectionDiv.appendChild(grid);
+            container.appendChild(sectionDiv);
+        }
+        
+        // si aucune catégorie affichée (cas improbable)
+        if (container.children.length === 0) {
+            container.innerHTML = "<p style='text-align:center;'>Aucun jeu trouvé. Utilisez la réinitialisation.</p>";
+        }
+    }
+    
+    // Créer une carte jeu avec ou sans champs admin
+    function createGameCard(game) {
+        const card = document.createElement("div");
+        card.className = "game-card";
+        card.setAttribute("data-game-id", game.id);
+        
+        // Image avec fallback si erreur de chargement
+        const img = document.createElement("img");
+        img.className = "game-img";
+        img.src = game.imageUrl;
+        img.alt = game.name;
+        img.onerror = function() {
+            this.src = "https://picsum.photos/id/1/300/200?grayscale";
+            this.onerror = null;
+        };
+        
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "game-info";
+        
+        const nameSpan = document.createElement("div");
+        nameSpan.className = "game-name";
+        nameSpan.textContent = game.name;
+        
+        const priceSpan = document.createElement("div");
+        priceSpan.className = "game-price";
+        priceSpan.innerHTML = `${game.price.toFixed(2)}<span class="price-euro"> €</span>`;
+        
+        infoDiv.appendChild(nameSpan);
+        infoDiv.appendChild(priceSpan);
+        
+        // --- MODE ADMIN : Ajout des contrôles d'édition (prix + photo) ---
+        if (isAdminMode) {
+            const adminZone = document.createElement("div");
+            adminZone.className = "admin-edit-area";
+            
+            // Input pour le prix
+            const priceInput = document.createElement("input");
+            priceInput.type = "number";
+            priceInput.step = "0.01";
+            priceInput.min = "0";
+            priceInput.value = game.price;
+            priceInput.placeholder = "Nouveau prix (€)";
+            priceInput.className = "admin-input";
+            
+            // Input pour l'URL de l'image
+            const imgInput = document.createElement("input");
+            imgInput.type = "text";
+            imgInput.value = game.imageUrl;
+            imgInput.placeholder = "URL nouvelle image (jpg/png)";
+            imgInput.className = "admin-input";
+            
+            // Bouton sauvegarder les modifs pour ce jeu
+            const saveBtn = document.createElement("button");
+            saveBtn.textContent = "💾 Appliquer modification";
+            saveBtn.className = "save-game-btn";
+            
+            // petite note
+            const note = document.createElement("div");
+            note.className = "edit-note";
+            note.textContent = "✏️ Modifiez prix & image → sauvegarder";
+            
+            adminZone.appendChild(priceInput);
+            adminZone.appendChild(imgInput);
+            adminZone.appendChild(saveBtn);
+            adminZone.appendChild(note);
+            
+            // Gestion de l'événement sauvegarde
+            saveBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                let newPrice = parseFloat(priceInput.value);
+                if (isNaN(newPrice)) newPrice = game.price;
+                const newImage = imgInput.value.trim() !== "" ? imgInput.value.trim() : game.imageUrl;
+                
+                updateGame(game.id, newPrice, newImage);
+                // Re-rendu complet pour actualiser l'affichage des prix/images (reste en mode admin)
+                renderAllCategories();
+            });
+            
+            infoDiv.appendChild(adminZone);
+        }
+        
+        card.appendChild(img);
+        card.appendChild(infoDiv);
+        return card;
+    }
+    
+    // ----- TOGGLE MODE ADMIN (changement UI + réaffichage) -----
+    function setAdminMode(active) {
+        isAdminMode = active;
+        if (toggleAdminBtn) {
+            if (isAdminMode) {
+                toggleAdminBtn.classList.add("active");
+                toggleAdminBtn.textContent = "👑 Mode Admin (ON)";
+            } else {
+                toggleAdminBtn.classList.remove("active");
+                toggleAdminBtn.textContent = "🛠️ Mode Admin";
+            }
+        }
+        // Re-render complet pour afficher / masquer les formulaires d'édition
+        renderAllCategories();
+    }
+    
+    // basculement
+    function toggleAdminMode() {
+        setAdminMode(!isAdminMode);
+    }
+    
+    // ----- GESTION DES ERREURS RESEAU / IMAGE (amélioration) -----
+    // + initialisation + events
+    
+    function init() {
+        loadGamesFromLocalStorage();   // charge ou default
+        // s'assurer que le mode admin est désactivé au départ
+        isAdminMode = false;
+        if (toggleAdminBtn) {
+            toggleAdminBtn.classList.remove("active");
+            toggleAdminBtn.textContent = "🛠️ Mode Admin";
+        }
+        renderAllCategories();
+        
+        // Événements boutons
+        if (toggleAdminBtn) toggleAdminBtn.addEventListener("click", toggleAdminMode);
+        if (resetDataBtn) resetDataBtn.addEventListener("click", () => {
+            if (confirm("⚠️ Réinitialiser TOUS les jeux aux versions d'origine ? (prix et images par défaut)")) {
+                resetToDefaultGames();
+                // on reste dans le même mode admin
+                if (isAdminMode) {
+                    // petit feedback
+                }
+            }
+        });
+    }
+    
+    // Lancement
+    init();
+    
+    // Option : ajouter un gestionnaire global pour les images qui échouent après modifications dynamiques (déjà géré dans createGameCard)
+    // Rafraîchissement manuel après updateGame déjà appelé via renderAllCategories
+</script>
+</body>
+</html>
