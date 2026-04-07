@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>GameStore - Vente de jeux vidéo</title>
+    <title>GameVerse - Boutique de jeux vidéo</title>
     <style>
         * {
             margin: 0;
@@ -12,10 +12,80 @@
             font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
         }
 
-        body {
+        /* SPLASH SCREEN (page de garde) */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #0a0f1e, #03050a);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.6s ease;
+        }
+        .splash-content {
+            max-width: 600px;
+            padding: 2rem;
+            background: rgba(0,0,0,0.6);
+            border-radius: 48px;
+            border: 1px solid #ff884d80;
+            box-shadow: 0 0 40px rgba(255,136,77,0.3);
+        }
+        .splash-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffb347, #ff7e5e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .splash-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #ddddff;
+        }
+        .enter-btn {
+            background: #ff7b2c;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: #0a0e1a;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 12px #ff9f4a;
+        }
+        .enter-btn:hover {
+            transform: scale(1.02);
+            background: #ff9f4a;
+            box-shadow: 0 0 20px #ffb347;
+        }
+        .audio-note {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* MAIN SITE (caché au début) */
+        .main-site {
+            display: none;
             background: linear-gradient(145deg, #0b0f1c 0%, #0a0e1a 100%);
             color: #f0f3fa;
             padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        body {
+            margin: 0;
+            background: #0a0e1a;
         }
 
         /* HEADER */
@@ -25,7 +95,7 @@
             align-items: baseline;
             flex-wrap: wrap;
             gap: 1rem;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
             padding-bottom: 1rem;
             border-bottom: 2px solid #2a2f42;
         }
@@ -35,7 +105,6 @@
             background-clip: text;
             -webkit-background-clip: text;
             color: transparent;
-            letter-spacing: -0.5px;
         }
         .admin-panel {
             display: flex;
@@ -53,32 +122,33 @@
             color: #eef2ff;
             transition: all 0.2s ease;
             font-size: 0.9rem;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
         .admin-btn.active {
             background: #ff7b2c;
             color: #0a0e1a;
             box-shadow: 0 0 8px #ff7b2c;
         }
-        .reset-btn {
-            background: #3a2c3f;
-            border: 1px solid #aa6f9e;
+        .age-panel {
+            background: #1e2335;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
-        .reset-btn:hover {
-            background: #5e3a55;
-        }
-        .admin-badge {
-            background: #ff9f4a;
-            padding: 0.3rem 0.8rem;
+        .change-age-btn {
+            background: #3a4a8c;
+            border: none;
+            padding: 0.2rem 0.7rem;
             border-radius: 30px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            color: #0f0f1a;
+            color: white;
+            cursor: pointer;
         }
 
         /* CATEGORIES */
         .category-section {
-            margin-bottom: 3.5rem;
+            margin-bottom: 3rem;
         }
         .category-title {
             font-size: 1.8rem;
@@ -90,7 +160,7 @@
         }
         .games-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 2rem;
             margin-top: 1rem;
         }
@@ -103,39 +173,60 @@
             transition: transform 0.2s, box-shadow 0.2s;
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
             border: 1px solid #282e3f;
-            backdrop-filter: blur(2px);
+            display: flex;
+            flex-direction: column;
         }
         .game-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
-            border-color: #ff884d55;
+            border-color: #ff884d99;
         }
         .game-img {
             width: 100%;
             height: 180px;
             object-fit: cover;
             background: #1e2436;
-            display: block;
-            transition: 0.2s;
         }
         .game-info {
             padding: 1.2rem 1rem 1.4rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
         .game-name {
             font-size: 1.25rem;
             font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: #f5f9ff;
+            margin-bottom: 0.3rem;
         }
         .game-price {
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             font-weight: 800;
             color: #ffb347;
-            margin: 0.5rem 0 0.8rem 0;
+            margin: 0.3rem 0;
         }
-        .price-euro {
-            font-size: 0.9rem;
-            font-weight: normal;
+        .age-badge {
+            font-size: 0.7rem;
+            background: #2a2f42;
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            width: fit-content;
+            margin: 0.5rem 0;
+            color: #ddddff;
+        }
+        .buy-btn {
+            background: #2c6e2c;
+            border: none;
+            padding: 0.6rem;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            transition: 0.2s;
+        }
+        .buy-btn:hover {
+            background: #3e9e3e;
+            transform: scale(0.98);
         }
 
         /* MODE ADMIN : zone d'édition */
@@ -155,109 +246,111 @@
             color: white;
             font-size: 0.8rem;
             width: 100%;
-            outline: none;
-            transition: 0.2s;
-        }
-        .admin-input:focus {
-            border-color: #ff884d;
-            box-shadow: 0 0 5px #ff884d;
         }
         .save-game-btn {
-            background: #2c6e2c;
+            background: #ff884d;
             border: none;
             padding: 0.45rem;
             border-radius: 40px;
             font-weight: bold;
-            color: white;
+            color: #0a0e1a;
             cursor: pointer;
-            transition: 0.2s;
-            font-size: 0.75rem;
         }
-        .save-game-btn:hover {
-            background: #3e9e3e;
-        }
-        .edit-note {
-            font-size: 0.7rem;
-            color: #aaafcf;
-            margin-top: 0.3rem;
-            text-align: center;
-        }
-
         footer {
             text-align: center;
-            margin-top: 4rem;
+            margin-top: 3rem;
             padding: 1.5rem;
             color: #6c718b;
             font-size: 0.8rem;
-            border-top: 1px solid #232838;
-        }
-        button {
-            cursor: pointer;
         }
         @media (max-width: 650px) {
-            body {
-                padding: 1rem;
-            }
-            .games-grid {
-                gap: 1.2rem;
-            }
-            .category-title {
-                font-size: 1.5rem;
-            }
+            .main-site { padding: 1rem; }
+            .games-grid { gap: 1.2rem; }
         }
     </style>
 </head>
 <body>
 
-<div class="header">
-    <h1>🎮 GAMEVERSE · SHOP</h1>
-    <div class="admin-panel">
-        <button id="toggleAdminBtn" class="admin-btn">🛠️ Mode Admin</button>
-        <button id="resetDataBtn" class="admin-btn reset-btn">♻️ Réinitialiser jeux</button>
+<!-- PAGE DE GARDE (SPLASH) -->
+<div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+        <h1>🎮 GAMEVERSE</h1>
+        <p>Le paradis du jeu vidéo !<br>Découvrez nos catégories enfants, ados et adultes.</p>
+        <button id="enterSiteBtn" class="enter-btn">🎧 ENTRER DANS L'ARÈNE 🎧</button>
+        <div class="audio-note">♪ Musique d'ambiance activée au clic ♪</div>
     </div>
 </div>
 
-<main id="categoriesContainer">
-    <!-- Les catégories seront injectées dynamiquement -->
-</main>
+<!-- SITE PRINCIPAL (caché au départ) -->
+<div id="mainSite" class="main-site">
+    <div class="header">
+        <h1>🎮 GAMEVERSE · SHOP</h1>
+        <div class="admin-panel">
+            <button id="toggleAdminBtn" class="admin-btn">🛠️ Mode Admin</button>
+            <button id="resetDataBtn" class="admin-btn reset-btn">♻️ Réinitialiser</button>
+            <div class="age-panel">
+                👤 Votre âge : <span id="userAgeDisplay">-</span> ans
+                <button id="changeAgeBtn" class="change-age-btn">Modifier</button>
+            </div>
+        </div>
+    </div>
 
-<footer>
-    ✨ Interface admin : modifiez les prix & images des jeux (cliquez "Mode Admin")<br>
-    Les modifications sont sauvegardées automatiquement dans votre navigateur.
-</footer>
+    <main id="categoriesContainer">
+        <!-- Les catégories sont injectées dynamiquement -->
+    </main>
+    <footer>
+        ✨ Mode Admin : modifiez prix, image & âge minimum requis.<br>
+        💳 Paiement simulé : cliquez sur "Acheter" pour valider l'achat.
+    </footer>
+</div>
 
 <script>
-    // ---------- DONNÉES PAR DÉFAUT ----------
+    // ---------- JEUX PAR DÉFAUT AVEC ÂGE MINIMUM ----------
     const DEFAULT_GAMES = [
-        // ENFANTS
-        { id: "enf_01", category: "enfants", name: "⭐ Super Mario Party", price: 39.99, imageUrl: "https://picsum.photos/id/20/300/200" },
-        { id: "enf_02", category: "enfants", name: "🧸 Lego Star Wars", price: 29.99, imageUrl: "https://picsum.photos/id/30/300/200" },
-        { id: "enf_03", category: "enfants", name: "⛏️ Minecraft", price: 26.99, imageUrl: "https://picsum.photos/id/26/300/200" },
-        { id: "enf_04", category: "enfants", name: "🐱 Crash Bandicoot", price: 34.99, imageUrl: "https://picsum.photos/id/15/300/200" },
-        
-        // ADOS
-        { id: "ado_01", category: "ados", name: "🔫 Fortnite", price: 0, imageUrl: "https://picsum.photos/id/104/300/200" },
-        { id: "ado_02", category: "ados", name: "⚡ Call of Duty: MW", price: 59.99, imageUrl: "https://picsum.photos/id/106/300/200" },
-        { id: "ado_03", category: "ados", name: "⚽ FIFA 24", price: 69.99, imageUrl: "https://picsum.photos/id/27/300/200" },
-        { id: "ado_04", category: "ados", name: "🏎️ Need for Speed", price: 49.99, imageUrl: "https://picsum.photos/id/111/300/200" },
-        
-        // ADULTES
-        { id: "adu_01", category: "adultes", name: "🐺 The Witcher 3", price: 39.99, imageUrl: "https://picsum.photos/id/119/300/200" },
-        { id: "adu_02", category: "adultes", name: "🚗 GTA V", price: 29.99, imageUrl: "https://picsum.photos/id/123/300/200" },
-        { id: "adu_03", category: "adultes", name: "🔥 Dark Souls III", price: 44.99, imageUrl: "https://picsum.photos/id/129/300/200" },
-        { id: "adu_04", category: "adultes", name: "🤠 Red Dead Redemption 2", price: 49.99, imageUrl: "https://picsum.photos/id/133/300/200" }
+        // Enfants (âge 0+)
+        { id: "enf_01", category: "enfants", name: "⭐ Super Mario Party", price: 39.99, imageUrl: "https://picsum.photos/id/20/300/200", ageLimit: 0 },
+        { id: "enf_02", category: "enfants", name: "🧸 Lego Star Wars", price: 29.99, imageUrl: "https://picsum.photos/id/30/300/200", ageLimit: 0 },
+        { id: "enf_03", category: "enfants", name: "⛏️ Minecraft", price: 26.99, imageUrl: "https://picsum.photos/id/26/300/200", ageLimit: 0 },
+        { id: "enf_04", category: "enfants", name: "🐱 Crash Bandicoot", price: 34.99, imageUrl: "https://picsum.photos/id/15/300/200", ageLimit: 0 },
+        // Ados (âge min 13)
+        { id: "ado_01", category: "ados", name: "🔫 Fortnite", price: 0, imageUrl: "https://picsum.photos/id/104/300/200", ageLimit: 13 },
+        { id: "ado_02", category: "ados", name: "⚡ Call of Duty: MW", price: 59.99, imageUrl: "https://picsum.photos/id/106/300/200", ageLimit: 16 },
+        { id: "ado_03", category: "ados", name: "⚽ FIFA 24", price: 69.99, imageUrl: "https://picsum.photos/id/27/300/200", ageLimit: 0 },
+        { id: "ado_04", category: "ados", name: "🏎️ Need for Speed", price: 49.99, imageUrl: "https://picsum.photos/id/111/300/200", ageLimit: 12 },
+        // Adultes (âge min 18)
+        { id: "adu_01", category: "adultes", name: "🐺 The Witcher 3", price: 39.99, imageUrl: "https://picsum.photos/id/119/300/200", ageLimit: 18 },
+        { id: "adu_02", category: "adultes", name: "🚗 GTA V", price: 29.99, imageUrl: "https://picsum.photos/id/123/300/200", ageLimit: 18 },
+        { id: "adu_03", category: "adultes", name: "🔥 Dark Souls III", price: 44.99, imageUrl: "https://picsum.photos/id/129/300/200", ageLimit: 16 },
+        { id: "adu_04", category: "adultes", name: "🤠 Red Dead Redemption 2", price: 49.99, imageUrl: "https://picsum.photos/id/133/300/200", ageLimit: 18 }
     ];
 
     // État global
-    let gamesData = [];         // tableau d'objets jeu
-    let isAdminMode = false;    // mode admin actif ou non
+    let gamesData = [];
+    let isAdminMode = false;
+    let userAge = null;          // âge de l'utilisateur
 
     // Éléments DOM
+    const splashDiv = document.getElementById("splashScreen");
+    const mainSiteDiv = document.getElementById("mainSite");
     const container = document.getElementById("categoriesContainer");
     const toggleAdminBtn = document.getElementById("toggleAdminBtn");
     const resetDataBtn = document.getElementById("resetDataBtn");
+    const userAgeDisplay = document.getElementById("userAgeDisplay");
+    const changeAgeBtn = document.getElementById("changeAgeBtn");
 
-    // ----- PERSISTANCE LOCALSTORAGE -----
+    // --- GESTION MUSIQUE (chemin local fourni) ---
+    let backgroundMusic = null;
+    function initMusic() {
+        // Le chemin est celui demandé. Attention : sécurité navigateur, peut nécessiter une interaction.
+        // On le crée mais ne joue pas sans action utilisateur.
+        backgroundMusic = new Audio("C:\\Users\\Hp\\Music\\AI__feat._Kae_Chaps_(128k)");
+        backgroundMusic.loop = true;
+        backgroundMusic.volume = 0.4;
+        // Gestion d'erreur (fichier introuvable)
+        backgroundMusic.onerror = () => console.warn("Musique introuvable, vérifiez le chemin.");
+    }
+
+    // --- PERSISTANCE LOCALSTORAGE ---
     function saveGamesToLocalStorage() {
         localStorage.setItem("gameverse_games", JSON.stringify(gamesData));
     }
@@ -269,54 +362,85 @@
                 const parsed = JSON.parse(stored);
                 if (Array.isArray(parsed) && parsed.length) {
                     gamesData = parsed;
-                    return true;
-                } else {
-                    gamesData = [...DEFAULT_GAMES];
+                    return;
                 }
-            } catch(e) {
-                gamesData = [...DEFAULT_GAMES];
-            }
-        } else {
-            gamesData = [...DEFAULT_GAMES];
+            } catch(e) {}
         }
-        // S'assurer que tous les jeux ont un id unique (les ids par défaut sont uniques)
-        // sauvegarde si chargé depuis default
+        gamesData = JSON.parse(JSON.stringify(DEFAULT_GAMES));
         saveGamesToLocalStorage();
-        return true;
     }
 
-    // Réinitialisation aux jeux par défaut
     function resetToDefaultGames() {
-        gamesData = JSON.parse(JSON.stringify(DEFAULT_GAMES)); // clone profond
+        gamesData = JSON.parse(JSON.stringify(DEFAULT_GAMES));
         saveGamesToLocalStorage();
-        renderAllCategories();   // rafraîchir l'affichage
-        if (isAdminMode) {
-            // on reste en mode admin, mais les champs reflètent les valeurs neuves
-        }
+        renderAllCategories();
     }
 
-    // ----- Mettre à jour un jeu spécifique (prix + image) -----
-    function updateGame(gameId, newPrice, newImageUrl) {
+    // Mettre à jour un jeu (prix, image, ageLimit)
+    function updateGame(gameId, newPrice, newImageUrl, newAgeLimit) {
         const gameIndex = gamesData.findIndex(g => g.id === gameId);
         if (gameIndex === -1) return false;
         
-        // validation prix : nombre >=0, arrondi 2 décimales
         let priceValid = parseFloat(newPrice);
         if (isNaN(priceValid)) priceValid = gamesData[gameIndex].price;
-        else if (priceValid < 0) priceValid = 0;
+        if (priceValid < 0) priceValid = 0;
         priceValid = Math.round(priceValid * 100) / 100;
         
-        // validation image : si champ vide ou null, on garde l'ancienne
         let imageValid = (typeof newImageUrl === "string" && newImageUrl.trim() !== "") ? newImageUrl.trim() : gamesData[gameIndex].imageUrl;
+        
+        let ageValid = parseInt(newAgeLimit);
+        if (isNaN(ageValid)) ageValid = gamesData[gameIndex].ageLimit;
+        if (ageValid < 0) ageValid = 0;
+        if (ageValid > 99) ageValid = 99;
         
         gamesData[gameIndex].price = priceValid;
         gamesData[gameIndex].imageUrl = imageValid;
+        gamesData[gameIndex].ageLimit = ageValid;
         
         saveGamesToLocalStorage();
         return true;
     }
 
-    // ----- RENDU DES CATEGORIES (enfants, ados, adultes) -----
+    // Simulation de paiement
+    function purchaseGame(game) {
+        if (userAge === null) {
+            alert("Veuillez d'abord renseigner votre âge (via le bouton 'Modifier' en haut).");
+            return;
+        }
+        if (userAge < game.ageLimit) {
+            alert(`⛔ Jeu réservé aux +${game.ageLimit} ans. Votre âge : ${userAge} ans. Accès refusé.`);
+            return;
+        }
+        const confirmBuy = confirm(`💰 Achat de "${game.name}" - Prix : ${game.price.toFixed(2)} €\nValider le paiement ? (simulation)`);
+        if (confirmBuy) {
+            alert(`✅ Achat effectué ! ${game.name} a été ajouté à votre bibliothèque (simulation).`);
+            // Ici on pourrait logger, mais pas de vrai paiement.
+        }
+    }
+
+    // Demander / modifier l'âge utilisateur
+    function askUserAge() {
+        let ageInput = prompt("Quel est votre âge ? (nécessaire pour voir les jeux adaptés)", userAge !== null ? userAge : "18");
+        if (ageInput !== null) {
+            let age = parseInt(ageInput);
+            if (isNaN(age) || age < 0) age = 0;
+            if (age > 120) age = 120;
+            userAge = age;
+            sessionStorage.setItem("userAge", userAge);
+            userAgeDisplay.innerText = userAge;
+            renderAllCategories();  // Re-filtre selon l'âge
+        }
+    }
+
+    // Filtrer les jeux selon l'âge utilisateur (en mode non-admin, on cache ceux trop vieux)
+    // En mode admin, on affiche tout (pour permettre modification)
+    function getFilteredGames() {
+        if (isAdminMode) return [...gamesData];
+        if (userAge === null) return [];  // pas d'âge, on ne montre rien tant qu'il n'a pas choisi
+        return gamesData.filter(game => userAge >= game.ageLimit);
+    }
+
+    // Rendu complet des catégories avec gestion âge + boutons achat
     function renderAllCategories() {
         if (!container) return;
         container.innerHTML = "";
@@ -327,14 +451,30 @@
             { key: "adultes", label: "🍷 Adultes · Expériences intenses" }
         ];
         
+        const filteredGames = getFilteredGames();
+        
         for (let cat of categories) {
-            const gamesInCat = gamesData.filter(game => game.category === cat.key);
-            if (gamesInCat.length === 0) continue;
+            const gamesInCat = filteredGames.filter(game => game.category === cat.key);
+            if (gamesInCat.length === 0) {
+                // On peut afficher un message vide dans la section
+                const sectionDiv = document.createElement("section");
+                sectionDiv.className = "category-section";
+                const title = document.createElement("h2");
+                title.className = "category-title";
+                title.textContent = cat.label;
+                sectionDiv.appendChild(title);
+                const emptyMsg = document.createElement("p");
+                emptyMsg.style.textAlign = "center";
+                emptyMsg.style.padding = "2rem";
+                emptyMsg.style.color = "#aaafcf";
+                emptyMsg.innerText = userAge === null ? "🔒 Veuillez définir votre âge (bouton Modifier)" : "🔞 Aucun jeu disponible pour votre âge dans cette catégorie.";
+                sectionDiv.appendChild(emptyMsg);
+                container.appendChild(sectionDiv);
+                continue;
+            }
             
-            // créer la section
             const sectionDiv = document.createElement("section");
             sectionDiv.className = "category-section";
-            
             const title = document.createElement("h2");
             title.className = "category-title";
             title.textContent = cat.label;
@@ -343,37 +483,30 @@
             const grid = document.createElement("div");
             grid.className = "games-grid";
             
-            // pour chaque jeu, créer la carte
             gamesInCat.forEach(game => {
                 const card = createGameCard(game);
                 grid.appendChild(card);
             });
-            
             sectionDiv.appendChild(grid);
             container.appendChild(sectionDiv);
         }
         
-        // si aucune catégorie affichée (cas improbable)
-        if (container.children.length === 0) {
-            container.innerHTML = "<p style='text-align:center;'>Aucun jeu trouvé. Utilisez la réinitialisation.</p>";
+        if (filteredGames.length === 0 && userAge !== null && !isAdminMode) {
+            container.innerHTML = `<div style="text-align:center; padding:3rem;">🔞 Aucun jeu ne correspond à votre âge (${userAge} ans). Modifiez l'âge ou activez le mode admin pour voir tout le catalogue.</div>`;
         }
     }
-    
-    // Créer une carte jeu avec ou sans champs admin
+
+    // Créer une carte jeu
     function createGameCard(game) {
         const card = document.createElement("div");
         card.className = "game-card";
         card.setAttribute("data-game-id", game.id);
         
-        // Image avec fallback si erreur de chargement
         const img = document.createElement("img");
         img.className = "game-img";
         img.src = game.imageUrl;
         img.alt = game.name;
-        img.onerror = function() {
-            this.src = "https://picsum.photos/id/1/300/200?grayscale";
-            this.onerror = null;
-        };
+        img.onerror = function() { this.src = "https://picsum.photos/id/1/300/200?grayscale"; };
         
         const infoDiv = document.createElement("div");
         infoDiv.className = "game-info";
@@ -386,15 +519,28 @@
         priceSpan.className = "game-price";
         priceSpan.innerHTML = `${game.price.toFixed(2)}<span class="price-euro"> €</span>`;
         
+        const ageSpan = document.createElement("div");
+        ageSpan.className = "age-badge";
+        ageSpan.innerHTML = `🔞 Âge minimum : ${game.ageLimit}+`;
+        
+        const buyButton = document.createElement("button");
+        buyButton.textContent = "💳 Acheter ce jeu";
+        buyButton.className = "buy-btn";
+        buyButton.addEventListener("click", (e) => {
+            e.stopPropagation();
+            purchaseGame(game);
+        });
+        
         infoDiv.appendChild(nameSpan);
         infoDiv.appendChild(priceSpan);
+        infoDiv.appendChild(ageSpan);
+        infoDiv.appendChild(buyButton);
         
-        // --- MODE ADMIN : Ajout des contrôles d'édition (prix + photo) ---
+        // MODE ADMIN : champs d'édition
         if (isAdminMode) {
             const adminZone = document.createElement("div");
             adminZone.className = "admin-edit-area";
             
-            // Input pour le prix
             const priceInput = document.createElement("input");
             priceInput.type = "number";
             priceInput.step = "0.01";
@@ -403,40 +549,37 @@
             priceInput.placeholder = "Nouveau prix (€)";
             priceInput.className = "admin-input";
             
-            // Input pour l'URL de l'image
             const imgInput = document.createElement("input");
             imgInput.type = "text";
             imgInput.value = game.imageUrl;
-            imgInput.placeholder = "URL nouvelle image (jpg/png)";
+            imgInput.placeholder = "URL nouvelle image";
             imgInput.className = "admin-input";
             
-            // Bouton sauvegarder les modifs pour ce jeu
+            const ageInput = document.createElement("input");
+            ageInput.type = "number";
+            ageInput.min = "0";
+            ageInput.max = "99";
+            ageInput.value = game.ageLimit;
+            ageInput.placeholder = "Âge minimum requis";
+            ageInput.className = "admin-input";
+            
             const saveBtn = document.createElement("button");
-            saveBtn.textContent = "💾 Appliquer modification";
+            saveBtn.textContent = "💾 Sauvegarder modifs";
             saveBtn.className = "save-game-btn";
             
-            // petite note
-            const note = document.createElement("div");
-            note.className = "edit-note";
-            note.textContent = "✏️ Modifiez prix & image → sauvegarder";
+            saveBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const newPrice = parseFloat(priceInput.value);
+                const newImage = imgInput.value.trim();
+                const newAge = parseInt(ageInput.value);
+                updateGame(game.id, newPrice, newImage, newAge);
+                renderAllCategories(); // refresh complet
+            });
             
             adminZone.appendChild(priceInput);
             adminZone.appendChild(imgInput);
+            adminZone.appendChild(ageInput);
             adminZone.appendChild(saveBtn);
-            adminZone.appendChild(note);
-            
-            // Gestion de l'événement sauvegarde
-            saveBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                let newPrice = parseFloat(priceInput.value);
-                if (isNaN(newPrice)) newPrice = game.price;
-                const newImage = imgInput.value.trim() !== "" ? imgInput.value.trim() : game.imageUrl;
-                
-                updateGame(game.id, newPrice, newImage);
-                // Re-rendu complet pour actualiser l'affichage des prix/images (reste en mode admin)
-                renderAllCategories();
-            });
-            
             infoDiv.appendChild(adminZone);
         }
         
@@ -445,7 +588,7 @@
         return card;
     }
     
-    // ----- TOGGLE MODE ADMIN (changement UI + réaffichage) -----
+    // Mode Admin toggle
     function setAdminMode(active) {
         isAdminMode = active;
         if (toggleAdminBtn) {
@@ -457,46 +600,71 @@
                 toggleAdminBtn.textContent = "🛠️ Mode Admin";
             }
         }
-        // Re-render complet pour afficher / masquer les formulaires d'édition
         renderAllCategories();
     }
     
-    // basculement
     function toggleAdminMode() {
         setAdminMode(!isAdminMode);
     }
     
-    // ----- GESTION DES ERREURS RESEAU / IMAGE (amélioration) -----
-    // + initialisation + events
-    
-    function init() {
-        loadGamesFromLocalStorage();   // charge ou default
-        // s'assurer que le mode admin est désactivé au départ
-        isAdminMode = false;
-        if (toggleAdminBtn) {
-            toggleAdminBtn.classList.remove("active");
-            toggleAdminBtn.textContent = "🛠️ Mode Admin";
+    // Initialisation après la page de garde
+    function launchMainSite() {
+        // Lancer la musique (doit être après un clic utilisateur)
+        if (backgroundMusic) {
+            backgroundMusic.play().catch(e => console.warn("Lecture auto bloquée, mais la musique se lance via clic utilisateur", e));
         }
+        // Charger les données
+        loadGamesFromLocalStorage();
+        // Récupérer l'âge sauvegardé
+        const savedAge = sessionStorage.getItem("userAge");
+        if (savedAge !== null) {
+            userAge = parseInt(savedAge);
+            if (isNaN(userAge)) userAge = 18;
+        } else {
+            userAge = 18; // valeur par défaut raisonnable
+            sessionStorage.setItem("userAge", userAge);
+        }
+        userAgeDisplay.innerText = userAge;
+        isAdminMode = false;
+        if (toggleAdminBtn) toggleAdminBtn.classList.remove("active");
         renderAllCategories();
         
-        // Événements boutons
-        if (toggleAdminBtn) toggleAdminBtn.addEventListener("click", toggleAdminMode);
-        if (resetDataBtn) resetDataBtn.addEventListener("click", () => {
-            if (confirm("⚠️ Réinitialiser TOUS les jeux aux versions d'origine ? (prix et images par défaut)")) {
-                resetToDefaultGames();
-                // on reste dans le même mode admin
-                if (isAdminMode) {
-                    // petit feedback
-                }
-            }
-        });
+        // Afficher le site et cacher le splash
+        splashDiv.style.opacity = "0";
+        setTimeout(() => {
+            splashDiv.style.display = "none";
+            mainSiteDiv.style.display = "block";
+        }, 500);
     }
     
-    // Lancement
-    init();
+    // Gestion événements
+    function bindEvents() {
+        const enterBtn = document.getElementById("enterSiteBtn");
+        if (enterBtn) {
+            enterBtn.addEventListener("click", () => {
+                launchMainSite();
+            });
+        }
+        if (toggleAdminBtn) toggleAdminBtn.addEventListener("click", toggleAdminMode);
+        if (resetDataBtn) resetDataBtn.addEventListener("click", () => {
+            if (confirm("⚠️ Réinitialiser tous les jeux (prix, images, âge limite) aux valeurs d'origine ?")) {
+                resetToDefaultGames();
+                renderAllCategories();
+            }
+        });
+        if (changeAgeBtn) {
+            changeAgeBtn.addEventListener("click", () => {
+                askUserAge();
+            });
+        }
+    }
     
-    // Option : ajouter un gestionnaire global pour les images qui échouent après modifications dynamiques (déjà géré dans createGameCard)
-    // Rafraîchissement manuel après updateGame déjà appelé via renderAllCategories
+    // Initialisation : page de garde, musique prête
+    initMusic();
+    bindEvents();
+    // On s'assure que le site principal est caché au début
+    mainSiteDiv.style.display = "none";
+    splashDiv.style.display = "flex";
 </script>
 </body>
 </html>
